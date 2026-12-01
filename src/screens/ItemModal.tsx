@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { asset, detailImage, listImage, money, priceText, type Img, type Item } from '../data'
+import { asset, detailImage, lineKey, listImage, money, priceText, type Img, type Item } from '../data'
 import { useOrder } from '../order'
 import { GlassButton, Icon } from '../ui/Glass'
 import { LogoEmblem } from '../ui/Logo'
@@ -31,6 +31,8 @@ export function ItemModal({ item, onClose }: { item: Item | null; onClose: () =>
 function Card({ item, onClose }: { item: Item; onClose: () => void }) {
   const { add, fly } = useOrder()
   const [qty, setQty] = useState(1)
+  const sizes = item.price.sizes ?? []
+  const [size, setSize] = useState(0)
   const top = item.images.top ?? null
   const other = detailImage(item)
   const hasTwo = !!(top && item.images.side)
@@ -51,10 +53,10 @@ function Card({ item, onClose }: { item: Item; onClose: () => void }) {
   }, [onClose])
 
   const shown: Img = hasTwo ? (view === 'top' ? top : item.images.side!) : other
-  const unit = item.price.min
+  const unit = sizes.length ? sizes[size].price : item.price.min
 
   const addToOrder = () => {
-    add(item.id, qty)
+    add(sizes.length ? lineKey(item.id, size) : item.id, qty)
     const img = listImage(item) ?? shown
     fly(stageRef.current?.querySelector('img') ?? null, img ? asset(img.src) : undefined)
     onClose()
@@ -93,7 +95,7 @@ function Card({ item, onClose }: { item: Item; onClose: () => void }) {
               key={shown.src}
               src={asset(shown.src)}
               alt={item.name}
-              className={`modal__img${shown.cutout ? '' : ' modal__img--photo'}${!shown.cutout && view === 'side' && hasTwo ? ' modal__img--rect' : ''}`}
+              className={`modal__img${shown.cutout ? '' : ' modal__img--photo'}${!shown.cutout && view === 'side' && hasTwo ? ' modal__img--rect' : ''}${!shown.cutout && !top ? ' modal__img--soft' : ''}`}
               initial={view === 'side' ? { opacity: 0, y: 120, scale: 0.7, rotateX: 40 } : { opacity: 0, scale: 0.6, rotate: -60 }}
               animate={{ opacity: 1, y: 0, scale: 1, rotate: 0, rotateX: 0 }}
               exit={view === 'side' ? { opacity: 0, scale: 0.5, rotate: 160, y: -40 } : { opacity: 0, y: 80, scale: 0.8, rotateX: 40 }}
@@ -127,7 +129,20 @@ function Card({ item, onClose }: { item: Item; onClose: () => void }) {
         <motion.h2 variants={rise} className="modal__name">{item.name}</motion.h2>
         <motion.span variants={rise} className="rule" style={{ marginLeft: 0 }} />
         {item.description && <motion.p variants={rise} className="modal__desc">{item.description}</motion.p>}
-        <motion.p variants={rise} className="price" style={{ fontSize: 'var(--fs-2xl)' }}>{priceText(item.price)}</motion.p>
+        {sizes.length ? (
+          // choose the size (e.g. ½ Liter / 1 Liter); the price follows the choice
+          <motion.div variants={rise} className="sizes glass" role="radiogroup" aria-label="Size">
+            {sizes.map((z, i) => (
+              <button key={z.label} type="button" role="radio" aria-checked={i === size} className="sizes__btn" onClick={() => setSize(i)}>
+                {i === size && <motion.span layoutId="size-pill" className="sizes__pill glass glass--aegean" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />}
+                <span className="sizes__label">{z.label}</span>
+                <span className="sizes__price">{money(z.price)}</span>
+              </button>
+            ))}
+          </motion.div>
+        ) : (
+          <motion.p variants={rise} className="price" style={{ fontSize: 'var(--fs-2xl)' }}>{priceText(item.price)}</motion.p>
+        )}
         <motion.div variants={rise} className="stepper glass" aria-label="Quantity">
           <GlassButton size="icon" aria-label="One less" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1}>
             {Icon.minus}

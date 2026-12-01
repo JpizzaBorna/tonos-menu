@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { findItem } from './data'
+import { findLine } from './data'
 
 /* Guest order, kept on the tablet only. Survives an accidental reload; the waiter clears it with "Reset". */
 type Lines = Record<string, number>
@@ -75,10 +75,10 @@ export function OrderProvider({ children }: { children: ReactNode }) {
     let count = 0
     let total = 0
     for (const [id, q] of Object.entries(lines)) {
-      const f = findItem(id)
+      const f = findLine(id)
       if (!f) continue
       count += q
-      total += q * f.item.price.min
+      total += q * f.unit
     }
     return { count, total }
   }, [lines])

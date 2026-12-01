@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, useMotionValue } from 'motion/react'
-import { asset, findItem, listImage, money, menuById } from '../data'
+import { asset, findLine, listImage, money, menuById } from '../data'
 import { useOrder } from '../order'
 import { GlassButton, Icon } from '../ui/Glass'
 
@@ -38,7 +38,7 @@ export function OrderPanel({ open, onClose, onWaiter, onReset }: { open: boolean
               )}
               <AnimatePresence initial={false}>
                 {entries.map(([id, q]) => {
-                  const f = findItem(id)
+                  const f = findLine(id)
                   if (!f) return null
                   const img = listImage(f.item)
                   return (
@@ -52,15 +52,15 @@ export function OrderPanel({ open, onClose, onWaiter, onReset }: { open: boolean
                     >
                       {img ? <img className={img.cutout ? 'line__img' : 'line__img line__img--photo'} src={asset(img.src)} alt="" /> : <span />}
                       <div>
-                        <div className="line__name">{f.item.name}</div>
-                        <div className="line__price">{money(f.item.price.min * q)}</div>
+                        <div className="line__name">{f.name}</div>
+                        <div className="line__price">{money(f.unit * q)}</div>
                       </div>
                       <div className="stepper stepper--sm glass">
-                        <GlassButton size="icon" aria-label={`One less ${f.item.name}`} onClick={() => setQty(id, q - 1)}>
+                        <GlassButton size="icon" aria-label={`One less ${f.name}`} onClick={() => setQty(id, q - 1)}>
                           {Icon.minus}
                         </GlassButton>
                         <span className="stepper__n">{q}</span>
-                        <GlassButton size="icon" aria-label={`One more ${f.item.name}`} onClick={() => setQty(id, q + 1)}>
+                        <GlassButton size="icon" aria-label={`One more ${f.name}`} onClick={() => setQty(id, q + 1)}>
                           {Icon.plus}
                         </GlassButton>
                       </div>
@@ -125,16 +125,16 @@ export function WaiterView({ open, onClose, onReset }: { open: boolean; onClose:
             </div>
             <div className="waiter__list">
               {Object.entries(lines).map(([id, q]) => {
-                const f = findItem(id)
+                const f = findLine(id)
                 if (!f) return null
                 return (
                   <div key={id} className="wline">
                     <span className="wline__q">{q}×</span>
                     <span>
-                      {f.item.name}
+                      {f.name}
                       <span className="wline__menu">{menuById(f.menu).title}</span>
                     </span>
-                    <span>{money(f.item.price.min * q)}</span>
+                    <span>{money(f.unit * q)}</span>
                   </div>
                 )
               })}

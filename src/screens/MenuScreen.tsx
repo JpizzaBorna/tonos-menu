@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { AnimatePresence, animate, motion } from 'motion/react'
-import { DATA, asset, assetDims, decor, glassSkin, listImage, menuById, priceText, type Item, type MenuId } from '../data'
+import { DATA, asset, assetDims, cardPrice, decor, glassSkin, listImage, menuById, priceText, type Item, type MenuId } from '../data'
 import { useOrder } from '../order'
 import { GlassButton, Icon } from '../ui/Glass'
 import { LogoEmblem, LogoWord } from '../ui/Logo'
@@ -275,7 +275,7 @@ function Garnish({ id }: { id: string }) {
 }
 
 /** Clear-glass pill: price on the left, glass "+" segment on the right. Tapping adds one; the picture flies into the Order button. */
-function PriceAdd({ item, from, small = false }: { item: Item; from: RefObject<HTMLElement | null>; small?: boolean }) {
+function PriceAdd({ item, from, small = false, onOpen }: { item: Item; from: RefObject<HTMLElement | null>; small?: boolean; onOpen: (i: Item) => void }) {
   const { add, fly } = useOrder()
   const img = listImage(item)
   // ChatGPT liquid-glass pill (made from the user's glass sample): price on the left, the glass "+" is in the picture
@@ -305,11 +305,13 @@ function PriceAdd({ item, from, small = false }: { item: Item; from: RefObject<H
         transition={{ type: 'spring', stiffness: 500, damping: 24 }}
         onClick={(e) => {
           e.stopPropagation()
+          // an item with sizes (e.g. ½ / 1 Liter): open it so the guest picks the size
+          if (item.price.sizes?.length) return onOpen(item)
           add(item.id)
           fly(from.current, img ? asset(img.src) : undefined)
         }}
       >
-        <span className="pricepill__price">{priceText(item.price)}</span>
+        <span className="pricepill__price">{cardPrice(item.price)}</span>
       </motion.button>
     )
   }
@@ -323,6 +325,8 @@ function PriceAdd({ item, from, small = false }: { item: Item; from: RefObject<H
       transition={{ type: 'spring', stiffness: 500, damping: 26 }}
       onClick={(e) => {
         e.stopPropagation()
+        // an item with sizes (e.g. ½ / 1 Liter): open it so the guest picks the size
+        if (item.price.sizes?.length) return onOpen(item)
         add(item.id)
         fly(from.current, img ? asset(img.src) : undefined)
       }}
@@ -334,7 +338,7 @@ function PriceAdd({ item, from, small = false }: { item: Item; from: RefObject<H
         animate={{ x: '320%' }}
         transition={{ duration: 1.6, ease: 'easeInOut', repeat: Infinity, repeatDelay: 5 + (item.id.length % 5), delay: item.id.length % 4 }}
       />
-      <span className="priceadd__price">{priceText(item.price)}</span>
+      <span className="priceadd__price">{cardPrice(item.price)}</span>
       <span className="priceadd__plus" aria-hidden>
         {Icon.plus}
       </span>
@@ -379,7 +383,7 @@ function FoodTile({ item, index, onOpen }: { item: Item; index: number; onOpen: 
         </button>
         <span className="rule" />
         <div className="dish__foot">
-          <PriceAdd item={item} from={plateRef} />
+          <PriceAdd item={item} from={plateRef} onOpen={onOpen} />
         </div>
       </div>
       </div>
@@ -400,7 +404,7 @@ function DrinkCard({ item, onOpen }: { item: Item; onOpen: (i: Item) => void }) 
         <h3 className="card__name">{item.name}</h3>
       </button>
       <div className="card__foot">
-        <PriceAdd item={item} from={imgRef} small />
+        <PriceAdd item={item} from={imgRef} small onOpen={onOpen} />
       </div>
     </motion.article>
   )

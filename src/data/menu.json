@@ -1747,9 +1747,19 @@
        "name": "Espresso",
        "description": "",
        "price": {
-        "min": 20.0,
-        "max": 25.0,
-        "label": "20–25"
+        "min": 20,
+        "max": 25,
+        "label": "20–25",
+        "sizes": [
+         {
+          "label": "Single",
+          "price": 20
+         },
+         {
+          "label": "Double",
+          "price": 25
+         }
+        ]
        },
        "images": {
         "main": {
@@ -2258,13 +2268,23 @@
        "name": "Passion Fruit",
        "description": "Luscious and refreshing mocktail with a pleasant tropical aroma.",
        "price": {
-        "min": 45.0,
-        "max": 65.0,
-        "label": "45–65"
+        "min": 45,
+        "max": 65,
+        "label": "45–65",
+        "sizes": [
+         {
+          "label": "½ Liter",
+          "price": 45
+         },
+         {
+          "label": "1 Liter",
+          "price": 65
+         }
+        ]
        },
        "images": {
         "main": {
-         "src": "media/bar-iso-passion-fruit.webp",
+         "src": "media/bar-iso-passion-fruit-jug.webp",
          "cutout": true
         }
        },
@@ -2275,13 +2295,23 @@
        "name": "Fruit Punch",
        "description": "Mixed fresh cut fruits, lychee syrup, soda",
        "price": {
-        "min": 45.0,
-        "max": 65.0,
-        "label": "45–65"
+        "min": 45,
+        "max": 65,
+        "label": "45–65",
+        "sizes": [
+         {
+          "label": "½ Liter",
+          "price": 45
+         },
+         {
+          "label": "1 Liter",
+          "price": 65
+         }
+        ]
        },
        "images": {
         "main": {
-         "src": "media/bar-iso-fruit-punch.webp",
+         "src": "media/bar-iso-fruit-punch-jug.webp",
          "cutout": true
         }
        },

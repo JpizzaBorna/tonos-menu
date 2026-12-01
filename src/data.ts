@@ -1,7 +1,9 @@
 import raw from './data/menu.json'
 
 export type Img = { src: string; cutout: boolean } | null
-export type Price = { min: number; max: number; label: string }
+/** sizes: optional choices with their own price, e.g. Fruit Punch ½ Liter 45 / 1 Liter 65 */
+export type Size = { label: string; price: number }
+export type Price = { min: number; max: number; label: string; sizes?: Size[] }
 export type Item = {
   id: string
   name: string
@@ -43,6 +45,16 @@ function indexItems() {
 indexItems()
 export const findItem = (id: string) => ITEMS.get(id)
 
+/** Order lines are keyed by item id, or "id::n" for size n of an item that has sizes. */
+export const lineKey = (id: string, size?: number) => (size === undefined ? id : `${id}::${size}`)
+export function findLine(key: string) {
+  const [id, n] = key.split('::')
+  const f = findItem(id)
+  if (!f) return undefined
+  const size = n !== undefined ? f.item.price.sizes?.[+n] : undefined
+  return { ...f, size, unit: size ? size.price : f.item.price.min, name: size ? `${f.item.name} · ${size.label}` : f.item.name }
+}
+
 /**
  * Use the menu published from the admin panel instead of the built-in one (called once, before the app draws).
  * Hidden dishes and empty categories are left out; logo / glass / decoration assets stay from the app build.
@@ -77,6 +89,10 @@ export const detailImage = (i: Item): Img => i.images.side ?? i.images.main ?? i
 
 export const money = (n: number) => `${CURRENCY} ${Number.isInteger(n) ? n : n.toFixed(2)}`
 export const priceText = (p: Price) => (p.min === p.max ? money(p.min) : `${CURRENCY} ${p.label}`)
+/** short size label for the small price pill: "½ Liter" -> "½ L" */
+export const shortSize = (l: string) => l.replace(/\s*lit(er|re|wr)s?\b/i, ' L').trim()
+/** price shown on a card: sizes as "½ L 45 · 1 L 65", otherwise the normal price */
+export const cardPrice = (p: Price) => (p.sizes?.length ? p.sizes.map((z) => `${shortSize(z.label)} ${z.price}`).join(' · ') : priceText(p))
 
 /** Hero picture for each menu on the picker screen. */
 export function heroFor(id: MenuId): Img {

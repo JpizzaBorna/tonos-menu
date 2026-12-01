@@ -387,7 +387,26 @@ function ItemEditor(props: {
     onChange((i) => {
       const lo = Math.max(0, min || 0)
       const hi = Math.max(lo, max || lo)
-      i.price = { min: lo, max: hi, label: priceLabel(lo, hi) }
+      i.price = { min: lo, max: hi, label: priceLabel(lo, hi), ...(i.price.sizes?.length ? { sizes: i.price.sizes } : {}) }
+    })
+  // sizes, one per line: "½ Liter = 45". The price range follows the sizes.
+  const sizesText = (item.price.sizes ?? []).map((z) => `${z.label} = ${z.price}`).join('\n')
+  const setSizes = (text: string) =>
+    onChange((i) => {
+      const sizes = text
+        .split('\n')
+        .map((l) => l.match(/^\s*(.+?)\s*[=:]\s*(\d+(?:\.\d+)?)\s*$/))
+        .filter((m): m is RegExpMatchArray => !!m)
+        .map((m) => ({ label: m[1], price: +m[2] }))
+      if (!sizes.length) {
+        const { sizes: _drop, ...rest } = i.price
+        void _drop
+        i.price = rest
+        return
+      }
+      const lo = Math.min(...sizes.map((z) => z.price))
+      const hi = Math.max(...sizes.map((z) => z.price))
+      i.price = { min: lo, max: hi, label: priceLabel(lo, hi), sizes }
     })
 
   return (
@@ -448,6 +467,16 @@ function ItemEditor(props: {
               />
             </label>
           </div>
+          <label className="a-field">
+            <span>Sizes (optional) — one per line, e.g. ½ Liter = 45</span>
+            <textarea
+              rows={2}
+              key={item.id}
+              defaultValue={sizesText}
+              placeholder={'½ Liter = 45\n1 Liter = 65'}
+              onBlur={(e) => setSizes(e.target.value)}
+            />
+          </label>
           <label className="a-field">
             <span>Category</span>
             <select value={props.catId} onChange={(e) => props.onMoveTo(e.target.value)}>
